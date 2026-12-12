@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Terms of use — StayFinder</title>
+<style>body{margin:0;font:16px/1.7 system-ui,-apple-system,Segoe UI,sans-serif;color:#1C1B19;background:#FAF9F6}main{max-width:720px;margin:0 auto;padding:32px 20px 64px}a{color:#556B2F}h1{font-size:28px}h2{font-size:18px;margin-top:28px}.note{background:#fff;border:1px solid #E8E6E1;border-radius:12px;padding:12px 16px;font-size:14px}</style></head>
+<body><main><p><a href="/">← Back to StayFinder</a></p><h1>Terms of use</h1>
+<div id="legal"><p class="note">Starter text. Have it reviewed against the laws that apply to your business before launch.</p>
+<h2>Reservation requests</h2><p>Submitting a reservation request does not guarantee a booking. A stay is confirmed only when our team confirms it with you. No payment is taken when you submit a request.</p><h2>Pricing</h2><p>Totals shown include the nightly rate, a cleaning and prep fee and a service fee. We confirm the final amount before payment is requested.</p><h2>Cancellations</h2><p>Cancellation terms are shared when your booking is confirmed.</p><h2>Using the site</h2><p>Please do not misuse the site, submit false details or attempt to disrupt the service.</p></div>
+</main><script>
+// Renders text saved in /admin → Legal pages ("## Heading" + paragraphs). Falls back to the built-in text above.
+(async () => {
+  try {
+    const r = await fetch('/api/content'); if (!r.ok) return;
+    const text = ((await r.json()).content || {}).legal?.terms;
+    if (!text || !text.trim()) return;
+    const esc = (v) => v.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    document.getElementById('legal').innerHTML = text.split(/\n{2,}/).map((b) => b.trim()).filter(Boolean).map((b) =>
+      b.split('\n').map((l) => l.startsWith('## ') ? '<h2>' + esc(l.slice(3)) + '</h2>' : '<p>' + esc(l) + '</p>').join('')).join('');
+  } catch {}
+})();
+</script>
+</body></html>

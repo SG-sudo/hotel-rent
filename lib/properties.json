@@ -1,0 +1,110 @@
+[
+  {
+    "id": "sf-101",
+    "title": "Cedar & Moss Forest Glasshouse",
+    "location": "Oakhaven Ridge, Oregon",
+    "pricePerNight": 285,
+    "maxGuests": 4,
+    "bookedOffsets": [
+      2,
+      3,
+      9,
+      10,
+      11
+    ]
+  },
+  {
+    "id": "sf-102",
+    "title": "Villa Oliveto Stone Sanctuary",
+    "location": "Val d’Orcia, Tuscany",
+    "pricePerNight": 420,
+    "maxGuests": 6,
+    "bookedOffsets": [
+      5,
+      6,
+      7,
+      15,
+      16
+    ]
+  },
+  {
+    "id": "sf-103",
+    "title": "Solstice Cliffside Saltwater Villa",
+    "location": "Big Sur Coast, California",
+    "pricePerNight": 540,
+    "maxGuests": 4,
+    "bookedOffsets": [
+      1,
+      2,
+      12,
+      13,
+      14
+    ]
+  },
+  {
+    "id": "sf-104",
+    "title": "Kanso Concrete & Hinoki Courtyard House",
+    "location": "Kyoto Higashiyama, Japan",
+    "pricePerNight": 310,
+    "maxGuests": 3,
+    "bookedOffsets": [
+      4,
+      5,
+      18,
+      19
+    ]
+  },
+  {
+    "id": "sf-105",
+    "title": "Matterhorn Ridge Timber Chalet",
+    "location": "Zermatt Valley, Switzerland",
+    "pricePerNight": 460,
+    "maxGuests": 6,
+    "bookedOffsets": [
+      8,
+      9,
+      20,
+      21,
+      22
+    ]
+  },
+  {
+    "id": "sf-106",
+    "title": "Ubud Bamboo & Jungle Plunge Pavilion",
+    "location": "Sayan Ridge, Bali",
+    "pricePerNight": 215,
+    "maxGuests": 2,
+    "bookedOffsets": [
+      3,
+      4,
+      11,
+      12
+    ]
+  },
+  {
+    "id": "sf-107",
+    "title": "Nordic Dune & Birch Loft",
+    "location": "Skagen Peninsula, Denmark",
+    "pricePerNight": 245,
+    "maxGuests": 4,
+    "bookedOffsets": [
+      6,
+      7,
+      17,
+      18
+    ]
+  },
+  {
+    "id": "sf-108",
+    "title": "High Desert Rammed-Earth Studio",
+    "location": "Joshua Tree, California",
+    "pricePerNight": 295,
+    "maxGuests": 2,
+    "bookedOffsets": [
+      0,
+      1,
+      14,
+      15
+    ]
+  }
+]

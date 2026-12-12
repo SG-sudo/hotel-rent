@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Sign in · StayFinder admin</title>
+  <style>
+    :root {
+      --olive:#556B2F; --olive-d:#3B4A1E; --olive-dd:#27320F; --olive-l:#E9EEDF;
+      --paper:#F7F5EF; --ink:#1C1B19; --muted:#6B675F; --line:#D9D5C9; --red:#a61b1b; --green:#1f6b3a;
+      --serif: "Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+      --sans: system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    }
+    * { box-sizing:border-box; }
+    html, body { height:100%; }
+    body { margin:0; font:15px/1.55 var(--sans); color:var(--ink); background:var(--paper); }
+    [hidden] { display:none !important; }
+
+    .shell { min-height:100%; display:grid; grid-template-columns:minmax(320px,5fr) 7fr; }
+
+    /* Brand panel */
+    .panel { position:relative; overflow:hidden; background:var(--olive-d); color:#fff; padding:40px 44px; display:flex; flex-direction:column; justify-content:space-between; }
+    .panel svg.contours { position:absolute; inset:auto -20% -12% -20%; width:140%; height:auto; pointer-events:none; }
+    .brand { position:relative; display:flex; align-items:center; gap:12px; font:600 22px/1 var(--serif); letter-spacing:.01em; }
+    .logo { width:38px; height:38px; border-radius:11px; background:#fff; color:var(--olive-d); display:grid; place-items:center; }
+    .panel p { position:relative; margin:0; max-width:24ch; font:500 28px/1.2 var(--serif); color:#fff; }
+    .panel p small { display:block; margin-top:14px; font:400 14px/1.5 var(--sans); color:rgba(255,255,255,.72); max-width:34ch; }
+
+    /* Form side */
+    .main { display:flex; align-items:center; padding:40px clamp(24px,7vw,96px); }
+    .box { width:100%; max-width:400px; }
+    h1 { margin:0 0 6px; font:600 32px/1.15 var(--serif); letter-spacing:-.005em; }
+    .lede { margin:0 0 26px; color:var(--muted); }
+
+    .f { margin-bottom:16px; }
+    .f > label, .labelrow label { display:block; font-weight:600; font-size:13px; color:#3d3a34; margin-bottom:6px; }
+    .labelrow { display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
+    .hint { display:block; margin-top:6px; font-size:12.5px; color:var(--muted); }
+    input { width:100%; font:inherit; color:var(--ink); background:#fff; border:1px solid var(--line); border-radius:10px; padding:11px 13px; }
+    input:hover { border-color:#bdb8aa; }
+    input:focus-visible { outline:3px solid rgba(85,107,47,.28); outline-offset:0; border-color:var(--olive); }
+    .pwwrap { position:relative; display:block; }
+    .pwwrap input { padding-right:48px; }
+    .pwbtn { position:absolute; top:50%; right:5px; transform:translateY(-50%); width:38px; height:38px; display:grid; place-items:center; border:0; border-radius:8px; background:transparent; color:var(--muted); cursor:pointer; }
+    .pwbtn:hover { color:var(--ink); background:#f0eee7; }
+    .pwbtn:focus-visible { outline:3px solid rgba(85,107,47,.35); }
+
+    button.primary { width:100%; margin-top:6px; padding:12px 16px; font:600 15px var(--sans); color:#fff; background:var(--olive); border:0; border-radius:10px; cursor:pointer; }
+    button.primary:hover { background:var(--olive-d); }
+    button.primary:focus-visible { outline:3px solid rgba(85,107,47,.4); outline-offset:2px; }
+    button.primary:disabled { opacity:.6; cursor:progress; }
+    .linkbtn { border:0; background:none; padding:0; font:inherit; font-size:13px; font-weight:600; color:var(--olive-d); text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+    .linkbtn:hover { color:var(--olive); }
+    .linkbtn:focus-visible { outline:3px solid rgba(85,107,47,.35); border-radius:4px; }
+    .below { margin-top:22px; text-align:center; }
+
+    .note { border-radius:10px; padding:11px 14px; margin-bottom:18px; font-size:14px; }
+    .note.bad { background:#fdf0ef; border:1px solid #f1c4c1; color:#7a1717; }
+    .note.ok { background:#edf7f0; border:1px solid #bfe0c9; color:#17502b; }
+    .note.info { background:#f3f1e8; border:1px solid var(--line); color:#4a463d; }
+    code { font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace; background:#ece9de; padding:1px 5px; border-radius:5px; }
+
+    @media (max-width:820px) {
+      .shell { grid-template-columns:1fr; grid-template-rows:auto 1fr; }
+      .panel { padding:22px 24px; flex-direction:row; align-items:center; }
+      .panel p { display:none; }
+      .panel svg.contours { inset:-40% -10% auto auto; width:70%; }
+      .main { align-items:flex-start; padding:32px 24px 48px; }
+      h1 { font-size:28px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="panel">
+      <div class="brand"><span class="logo" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/></svg></span>StayFinder</div>
+      <p>The desk behind the listings.<small>Bookings, enquiries and every word on the website, in one place.</small></p>
+      <svg class="contours" viewBox="0 0 600 420" fill="none" stroke="rgba(255,255,255,.13)" stroke-width="1.2" aria-hidden="true">
+        <path d="M40 300C40 190 150 110 300 110s260 80 260 175-110 100-260 100S40 395 40 300Z"/>
+        <path d="M80 300c0-85 95-145 220-145s220 60 220 135-95 80-220 80S80 385 80 300Z"/>
+        <path d="M122 298c0-62 78-108 178-108s178 44 178 104-78 62-178 62-178-0-178-58Z"/>
+        <path d="M168 296c0-42 60-74 132-74s132 30 132 72-60 42-132 42-132-0-132-40Z"/>
+        <path d="M218 294c0-24 38-42 82-42s82 18 82 42-38 20-82 20-82 0-82-20Z"/>
+        <path d="M262 292c0-10 16-18 38-18s38 8 38 18-16 8-38 8-38 0-38-8Z"/>
+      </svg>
+    </aside>
+
+    <main class="main">
+      <div class="box" id="box" hidden>
+        <div id="notice" role="status" aria-live="polite"></div>
+
+        <!-- Sign in -->
+        <section id="view-login">
+          <h1>Sign in</h1>
+          <p class="lede">Enter your admin ID and password.</p>
+          <form id="login-form" novalidate>
+            <div class="f"><label for="id">Admin ID</label>
+              <input id="id" name="username" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="128" required /></div>
+            <div class="f">
+              <div class="labelrow"><label for="password">Password</label><button type="button" class="linkbtn" data-go="recover">Forgot password?</button></div>
+              <span class="pwwrap"><input id="password" name="password" type="password" autocomplete="current-password" maxlength="1024" required /><button type="button" class="pwbtn" data-pw-toggle></button></span>
+            </div>
+            <button class="primary" type="submit" id="login-btn">Sign in</button>
+          </form>
+        </section>
+
+        <!-- Forgot password -->
+        <section id="view-recover" hidden>
+          <h1>Reset your password</h1>
+          <p class="lede">Confirm your admin ID and admin secret, then choose a new password. Everyone signed in will be signed out.</p>
+          <form id="recover-form" novalidate>
+            <div class="f"><label for="r-id">Admin ID</label>
+              <input id="r-id" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="128" required /></div>
+            <div class="f"><label for="r-secret">Admin secret</label>
+              <span class="pwwrap"><input id="r-secret" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="256" required /><button type="button" class="pwbtn" data-pw-toggle></button></span></div>
+            <div class="f"><label for="r-new">New password</label>
+              <span class="pwwrap"><input id="r-new" type="password" autocomplete="new-password" minlength="10" maxlength="128" required aria-describedby="r-new-hint" /><button type="button" class="pwbtn" data-pw-toggle></button></span>
+              <span class="hint" id="r-new-hint">At least 10 characters.</span></div>
+            <div class="f"><label for="r-confirm">Confirm new password</label>
+              <span class="pwwrap"><input id="r-confirm" type="password" autocomplete="new-password" maxlength="128" required /><button type="button" class="pwbtn" data-pw-toggle></button></span></div>
+            <button class="primary" type="submit" id="recover-btn">Set new password</button>
+          </form>
+          <p class="below"><button type="button" class="linkbtn" data-go="login">Back to sign in</button></p>
+        </section>
+      </div>
+    </main>
+  </div>
+
+<script src="/js/pw-toggle.js"></script>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const box = $('box'), notice = $('notice');
+  const views = { login: $('view-login'), recover: $('view-recover') };
+
+  function say(kind, msg) {
+    notice.innerHTML = '';
+    if (!msg) return;
+    const d = document.createElement('div');
+    d.className = 'note ' + kind; d.textContent = msg;
+    if (kind === 'bad') d.setAttribute('role', 'alert');
+    notice.appendChild(d);
+  }
+  function show(name, focus = true) {
+    Object.entries(views).forEach(([k, el]) => (el.hidden = k !== name));
+    if (history.replaceState) history.replaceState(null, '', name === 'recover' ? '#forgot' : location.pathname + location.search);
+    document.title = (name === 'recover' ? 'Reset password' : 'Sign in') + ' · StayFinder admin';
+    if (focus) (name === 'recover' ? $('r-id') : $('id')).focus();
+  }
+  async function post(body) {
+    const res = await fetch('/api/auth', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok) throw Object.assign(new Error(json.error || 'Something went wrong. Please try again.'), { status: res.status });
+    return json;
+  }
+  function busy(btn, on, label) { btn.disabled = on; btn.textContent = on ? label : btn.dataset.label; }
+  ['login-btn', 'recover-btn'].forEach((id) => ($(id).dataset.label = $(id).textContent));
+
+  document.addEventListener('click', (e) => {
+    const go = e.target.closest('[data-go]');
+    if (!go) return;
+    say('', '');
+    show(go.dataset.go);
+  });
+
+  $('login-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const id = $('id').value.trim(), password = $('password').value;
+    if (!id || !password) { say('bad', 'Please fill in the admin ID and password.'); return; }
+    say('', ''); busy($('login-btn'), true, 'Signing in…');
+    try {
+      const r = await post({ action: 'login', id, password });
+      $('password').value = '';
+      location.replace(r.redirect || '/admin/dashboard');
+    } catch (err) {
+      say('bad', err.message); busy($('login-btn'), false);
+      $('password').select();
+    }
+  });
+
+  $('recover-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const id = $('r-id').value.trim(), secret = $('r-secret').value.trim(), pw = $('r-new').value;
+    if (pw !== $('r-confirm').value) { say('bad', 'The two new passwords don’t match.'); $('r-confirm').focus(); return; }
+    say('', ''); busy($('recover-btn'), true, 'Saving…');
+    try {
+      await post({ action: 'recover', id, secret, newPassword: pw });
+      ['r-secret', 'r-new', 'r-confirm'].forEach((k) => ($(k).value = ''));
+      $('id').value = id;
+      show('login', false); $('password').focus();
+      say('ok', 'Password updated. Sign in with your new password.');
+    } catch (err) {
+      say('bad', err.message);
+    }
+    busy($('recover-btn'), false);
+  });
+
+  // Already signed in? Go straight to the dashboard.
+  (async () => {
+    try {
+      const r = await (await fetch('/api/auth', { credentials: 'same-origin', cache: 'no-store' })).json();
+      if (r.authenticated) return location.replace('/admin/dashboard');
+      if (r.configured === false) say('info', 'Admin sign-in isn’t set up yet. Add ADMIN_ID, ADMIN_PASSWORD and ADMIN_SECRET in Vercel → Settings → Environment Variables, then redeploy.');
+    } catch { /* show the form anyway */ }
+    box.hidden = false;
+    if (new URLSearchParams(location.search).has('expired')) say('info', 'Your session ended. Please sign in again.');
+    show(location.hash === '#forgot' ? 'recover' : 'login');
+  })();
+})();
+</script>
+</body>
+</html>

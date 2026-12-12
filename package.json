@@ -1,0 +1,15 @@
+{
+  "name": "stayfinder",
+  "version": "4.0.0",
+  "private": true,
+  "description": "StayFinder — static frontend + Vercel serverless API backed by Redis",
+  "scripts": {
+    "sync": "node scripts/sync-properties.js",
+    "test": "node scripts/test.js",
+    "dev": "vercel dev"
+  },
+  "dependencies": {
+    "redis": "^4.7.0"
+  },
+  "engines": { "node": ">=18" }
+}

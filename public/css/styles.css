@@ -1,0 +1,97 @@
+:root {
+  --olive-50: #F4F6EE;
+  --olive-100: #E9EEDF;
+  --olive-200: #D2DDBF;
+  --olive-500: #6B823E;
+  --olive-600: #556B2F;
+  --olive-700: #3B4A1E;
+  --olive-800: #2E3B16;
+  --canvas: #FAF9F6;
+  --surface: #FFFFFF;
+  --ink: #1C1B19;
+  --muted: #6E6A63;
+  --border: #E8E6E1;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background-color: var(--canvas);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes modalReveal {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.modal-animate {
+  animation: modalReveal 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.cal-day-in-range {
+  background-color: var(--olive-100);
+  color: var(--olive-800);
+}
+
+.cal-day-edge {
+  background-color: var(--olive-600) !important;
+  color: #FFFFFF !important;
+  font-weight: 600;
+}
+
+/* Custom Range Slider */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  background: var(--olive-100);
+  border-radius: 999px;
+  outline: none;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--olive-600);
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  cursor: pointer;
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--olive-600);
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  cursor: pointer;
+}

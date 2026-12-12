@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Dashboard · StayFinder admin</title>
+  <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
+  <style>
+    :root { --olive:#556B2F; --olive-d:#3B4A1E; --olive-l:#E9EEDF; --ink:#1C1B19; --muted:#6E6A63; --line:#E8E6E1; --bg:#FAF9F6; --red:#b91c1c; --amber:#b45309; }
+    * { box-sizing:border-box; }
+    body { margin:0; font:14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif; color:var(--ink); background:var(--bg); }
+    [hidden] { display:none !important; }
+    a { color:var(--olive); }
+    header.top { display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:10px 20px; background:#fff; border-bottom:1px solid var(--line); position:sticky; top:0; z-index:20; }
+    header.top h1 { font-size:17px; margin:0; margin-right:auto; display:flex; align-items:center; gap:8px; }
+    .logo { width:30px; height:30px; border-radius:9px; background:var(--olive); color:#fff; display:grid; place-items:center; font-size:18px; }
+    .savebar { display:flex; align-items:center; gap:8px; }
+    .dirty { font-size:12px; font-weight:600; color:var(--amber); }
+    .clean { font-size:12px; color:var(--muted); }
+    .layout { display:grid; grid-template-columns:210px 1fr; gap:22px; max-width:1240px; margin:0 auto; padding:20px; }
+    nav.side { position:sticky; top:72px; align-self:start; display:flex; flex-direction:column; gap:4px; }
+    nav.side .grp { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:12px 10px 4px; }
+    nav.side button { display:flex; align-items:center; gap:9px; width:100%; text-align:left; padding:9px 12px; border-radius:10px; border:0; background:transparent; color:var(--ink); font-weight:500; cursor:pointer; }
+    nav.side button:hover { background:#fff; }
+    nav.side button.on { background:var(--olive); color:#fff; }
+    nav.side .n { margin-left:auto; font-size:11px; background:var(--olive-l); color:var(--olive-d); border-radius:999px; padding:1px 8px; font-weight:700; }
+    nav.side button.on .n { background:rgba(255,255,255,.25); color:#fff; }
+    main { min-width:0; }
+    h2 { font-size:20px; margin:0 0 4px; }
+    h3 { font-size:15px; margin:0 0 12px; }
+    .sub { color:var(--muted); margin:0 0 18px; }
+    .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:18px; margin-bottom:16px; }
+    .grid { display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); }
+    .grid.c2 { grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); }
+    label.f { display:block; font-size:12px; font-weight:600; color:#44413b; }
+    label.f > span.hint { display:block; font-weight:400; color:var(--muted); margin-top:3px; font-size:12px; }
+    input, select, textarea, button { font:inherit; }
+    input[type=text], input[type=url], input[type=number], input[type=date], input[type=password], select, textarea { width:100%; margin-top:5px; padding:9px 11px; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--ink); }
+    input:focus, select:focus, textarea:focus { outline:2px solid var(--olive-l); border-color:var(--olive); }
+    textarea { resize:vertical; min-height:80px; }
+    input[readonly] { background:#f5f4f0; color:var(--muted); }
+    .chk { display:flex; align-items:center; gap:9px; font-size:13px; font-weight:500; padding-top:22px; }
+    .chk input { width:17px; height:17px; accent-color:var(--olive); }
+    button.b { display:inline-flex; align-items:center; gap:6px; padding:9px 15px; border-radius:10px; border:1px solid var(--olive); background:var(--olive); color:#fff; font-weight:600; cursor:pointer; }
+    button.b:hover { background:var(--olive-d); }
+    button.b.ghost { background:#fff; color:var(--ink); border-color:var(--line); }
+    button.b.ghost:hover { border-color:var(--olive); }
+    button.b.danger { background:#fff; color:var(--red); border-color:#f0c9c9; }
+    button.b.sm { padding:5px 10px; font-size:12px; border-radius:8px; }
+    button.b:disabled { opacity:.45; cursor:not-allowed; }
+    .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+    .spread { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
+    .muted { color:var(--muted); font-size:12px; }
+    .err { color:var(--red); font-weight:600; }
+    .banner { border-radius:12px; padding:12px 16px; margin-bottom:16px; font-size:13px; }
+    .banner.info { background:#F4F6EE; border:1px solid #D2DDBF; }
+    .banner.bad { background:#fef2f2; border:1px solid #fecaca; color:#7f1d1d; }
+    .banner.ok { background:#ecfdf3; border:1px solid #bbf7d0; color:#14532d; }
+    .banner ul { margin:6px 0 0 18px; padding:0; }
+    table { width:100%; border-collapse:collapse; }
+    th, td { text-align:left; padding:10px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+    th { color:var(--muted); font-weight:600; font-size:12px; }
+    .table-wrap { overflow-x:auto; }
+    .badge { display:inline-block; padding:2px 9px; border-radius:999px; background:var(--olive-l); font-size:11px; font-weight:700; color:var(--olive-d); }
+    .badge.amber { background:#fef3c7; color:#92400e; } .badge.red { background:#fee2e2; color:#991b1b; } .badge.grey { background:#eee; color:#555; }
+    .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-bottom:16px; }
+    .stat { background:#fff; border:1px solid var(--line); border-radius:14px; padding:14px 16px; }
+    .stat b { display:block; font-size:22px; } .stat span { color:var(--muted); font-size:12px; }
+    .stays { display:grid; gap:12px; }
+    .stay { display:grid; grid-template-columns:96px 1fr auto; gap:14px; align-items:center; background:#fff; border:1px solid var(--line); border-radius:14px; padding:10px; }
+    .stay.off { opacity:.62; }
+    .stay img, .thumb { width:96px; height:72px; border-radius:10px; object-fit:cover; background:#eceae4; }
+    .stay h4 { margin:0; font-size:15px; }
+    .imgrow { display:grid; grid-template-columns:64px 1fr auto; gap:10px; align-items:center; margin-bottom:8px; }
+    .imgrow .thumb { width:64px; height:48px; }
+    .rangerow { display:grid; grid-template-columns:1fr 1fr 1.4fr auto; gap:8px; align-items:end; margin-bottom:8px; }
+    .catrow { display:grid; grid-template-columns:34px 1fr 1fr 1.3fr auto; gap:8px; align-items:end; margin-bottom:10px; }
+    .catrow i { font-size:22px; color:var(--olive); padding-bottom:8px; }
+    .who { font-size:12px; color:var(--muted); }
+    .f { margin-bottom:14px; } .f > label { display:block; font-size:12px; font-weight:600; color:#44413b; }
+    .f .hint { display:block; margin-top:5px; font-size:12px; color:var(--muted); }
+    .pwwrap { position:relative; display:block; }
+    .pwwrap input { padding-right:46px; }
+    .pwbtn { position:absolute; top:calc(50% + 2px); right:4px; transform:translateY(-50%); width:36px; height:36px; display:grid; place-items:center; border:0; border-radius:8px; background:transparent; color:var(--muted); cursor:pointer; }
+    .pwbtn:hover { color:var(--ink); background:#f0eee7; }
+    .pwbtn:focus-visible { outline:2px solid var(--olive); }
+    .pwwrap input { margin-top:5px; }
+    .meter { display:flex; gap:4px; margin-top:8px; } .meter i { flex:1; height:4px; border-radius:2px; background:var(--line); }
+    .meter[data-s="1"] i:nth-child(-n+1) { background:#dc2626; } .meter[data-s="2"] i:nth-child(-n+2) { background:#d97706; }
+    .meter[data-s="3"] i:nth-child(-n+3) { background:#65a30d; } .meter[data-s="4"] i { background:#15803d; }
+    .pwform { max-width:440px; }
+    .kv { display:grid; grid-template-columns:auto 1fr; gap:6px 16px; margin:0; } .kv dt { color:var(--muted); } .kv dd { margin:0; font-weight:600; }
+    .toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#1C1B19; color:#fff; padding:10px 18px; border-radius:12px; font-weight:600; z-index:50; box-shadow:0 8px 24px rgba(0,0,0,.25); }
+    @media (max-width:860px) {
+      .layout { grid-template-columns:1fr; padding:14px; gap:10px; }
+      nav.side { position:static; flex-direction:row; overflow-x:auto; padding-bottom:4px; }
+      nav.side .grp { display:none; }
+      nav.side button { width:auto; white-space:nowrap; }
+      .stay { grid-template-columns:72px 1fr; } .stay .acts { grid-column:1/-1; }
+      .rangerow, .catrow { grid-template-columns:1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <h1><span class="logo"><i class="ph-fill ph-compass"></i></span> StayFinder admin</h1>
+    <div class="savebar" id="savebar" hidden>
+      <span id="dirty" class="clean"></span>
+      <button class="b ghost" data-act="discard" id="discard-btn">Discard</button>
+      <button class="b" data-act="save" id="save-btn"><i class="ph ph-cloud-arrow-up"></i> Save &amp; publish</button>
+    </div>
+    <div class="row" id="bar" hidden>
+      <a class="b ghost" href="/" target="_blank" rel="noopener" style="text-decoration:none;padding:9px 13px;border-radius:10px;border:1px solid var(--line);color:var(--ink);font-weight:600">View site ↗</a>
+      <span class="who" id="who"></span>
+      <button class="b ghost" data-act="logout">Sign out</button>
+    </div>
+  </header>
+
+  <section class="card" id="boot" style="max-width:460px;margin:12vh auto 0" role="status"><span class="muted">Loading your dashboard…</span></section>
+
+  <div class="layout" id="app" hidden>
+    <nav class="side" id="nav"></nav>
+    <main id="main"></main>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+<script src="/js/data.js"></script>
+<script src="/js/pw-toggle.js"></script>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const clone = (o) => JSON.parse(JSON.stringify(o));
+  const getPath = (o, path) => path.split('.').reduce((a, k) => (a == null ? a : a[k]), o);
+  const setPath = (o, path, v) => { const ks = path.split('.'); const last = ks.pop(); ks.reduce((a, k) => a[k], o)[last] = v; };
+  const STATUS = { bookings: ['pending', 'confirmed', 'cancelled'], enquiries: ['new', 'contacted', 'booked', 'archived'] };
+  const VIEWS = [
+    ['grp', 'Inbox'], ['bookings', 'Bookings', 'ph-calendar-check'], ['enquiries', 'Enquiries', 'ph-chat-circle-text'],
+    ['grp', 'Website content'], ['stays', 'Stays', 'ph-house-line'], ['categories', 'Categories', 'ph-squares-four'],
+    ['site', 'Site content', 'ph-text-aa'], ['legal', 'Legal pages', 'ph-scroll'],
+    ['grp', 'Account'], ['password', 'Password', 'ph-key']
+  ];
+
+  let me = { id: '', passwordSource: 'env', passwordChangedAt: null, minPassword: 10 };
+  let inbox = { bookings: [], enquiries: [] };
+  let draft = null, baseline = '', usingDefaults = false;
+  let view = 'bookings', editing = null, errors = [], okMsg = '';
+  const filters = { q: '', status: '' };
+
+  /* ───────── API ───────── */
+  async function call(method, body, query = '') {
+    const res = await fetch('/api/admin' + query, { method, credentials: 'same-origin', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok) throw Object.assign(new Error(json.error || 'Request failed'), { status: res.status, details: json.details });
+    return json;
+  }
+  function toast(msg) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), 3200); }
+  // Session missing or expired → back to the sign-in page.
+  function signedOut() { location.replace('/admin?expired=1'); }
+  async function authCall(body) {
+    const res = await fetch('/api/auth', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok) throw Object.assign(new Error(json.error || 'Request failed'), { status: res.status, field: json.field });
+    return json;
+  }
+
+  /* ───────── Content draft ───────── */
+  function normProp(p) {
+    p.hidden = !!p.hidden; p.images ||= []; p.amenities ||= []; p.bookedOffsets ||= []; p.blockedRanges ||= [];
+    p.host ||= { name: '', superhost: false, yearsHosting: 1 };
+    return p;
+  }
+  function buildDraft(stored) {
+    const d = { site: clone(SITE), categories: clone(CATEGORIES), properties: clone(PROPERTIES), legal: clone(LEGAL_DEFAULTS) };
+    if (stored) {
+      d.site = { ...d.site, ...(stored.site || {}) };
+      if (stored.categories?.length) d.categories = stored.categories;
+      if (Array.isArray(stored.properties)) d.properties = stored.properties;
+      d.legal = { privacy: stored.legal?.privacy || LEGAL_DEFAULTS.privacy, terms: stored.legal?.terms || LEGAL_DEFAULTS.terms };
+    }
+    d.properties.forEach(normProp);
+    return d;
+  }
+  const isDirty = () => draft && JSON.stringify(draft) !== baseline;
+
+  async function loadAll() {
+    const [list, c] = await Promise.all([call('GET'), call('GET', null, '?resource=content')]);
+    inbox = list;
+    usingDefaults = !c.content;
+    draft = buildDraft(c.content);
+    baseline = JSON.stringify(draft);
+  }
+
+  async function boot() {
+    try {
+      const who = await (await fetch('/api/auth', { credentials: 'same-origin', cache: 'no-store' })).json();
+      if (!who.authenticated) return signedOut();
+      me = { ...me, ...who };
+      await loadAll();
+      $('boot').hidden = true; $('app').hidden = false; $('bar').hidden = false;
+      $('who').textContent = 'Signed in as ' + me.id;
+      render();
+    } catch (e) {
+      if (e.status === 401 || e.status === 503) return signedOut();
+      $('boot').innerHTML = `<p class="err" style="margin:0 0 10px">${esc(e.message || 'Could not load the dashboard.')}</p><button class="b" id="retry">Try again</button>`;
+      $('retry').onclick = () => { $('boot').innerHTML = '<span class="muted">Loading your dashboard…</span>'; boot(); };
+    }
+  }
+
+  async function save() {
+    errors = []; okMsg = '';
+    $('save-btn').disabled = true;
+    try {
+      const { content } = await call('PUT', { content: draft });
+      usingDefaults = false;
+      draft = buildDraft(content); baseline = JSON.stringify(draft);
+      if (editing !== null && !draft.properties[editing]) editing = null;
+      okMsg = 'Published. Visitors see the changes within about 10 seconds.';
+      toast('Published ✓');
+    } catch (e) {
+      if (e.status === 401) return signedOut();
+      errors = e.details?.length ? e.details : [e.message];
+    }
+    render();
+  }
+
+  /* ───────── Rendering helpers ───────── */
+  function field(label, path, { type = 'text', hint = '', max, step, min, ro = false, rows, lines = false, ints = false } = {}) {
+    let val = getPath(draft, path);
+    if (lines) val = (val || []).join('\n'); else if (ints) val = (val || []).join(', ');
+    const dt = type === 'number' ? 'number' : lines ? 'lines' : ints ? 'ints' : 'text';
+    const attrs = `data-path="${esc(path)}" data-type="${dt}"${max ? ` maxlength="${max}"` : ''}${step ? ` step="${step}"` : ''}${min !== undefined ? ` min="${min}"` : ''}${ro ? ' readonly' : ''}`;
+    const control = rows || lines ? `<textarea rows="${rows || 4}" ${attrs}>${esc(val)}</textarea>` : `<input type="${type}" value="${esc(val)}" ${attrs} />`;
+    return `<label class="f">${esc(label)}${control}${hint ? `<span class="hint">${esc(hint)}</span>` : ''}</label>`;
+  }
+  const check = (label, path) => `<label class="chk"><input type="checkbox" data-path="${esc(path)}" ${getPath(draft, path) ? 'checked' : ''} /> ${esc(label)}</label>`;
+  const statusBadge = (s) => `<span class="badge ${{ pending: 'amber', new: 'amber', cancelled: 'red', archived: 'grey' }[s] || ''}">${esc(s)}</span>`;
+  const when = (iso) => new Date(iso).toLocaleString();
+  const catLabel = (id) => draft.categories.find(c => c.id === id)?.label || id;
+  const money = (n) => '$' + Number(n || 0).toLocaleString();
+
+  function renderNav() {
+    $('nav').innerHTML = VIEWS.map(([k, label, icon]) => {
+      if (k === 'grp') return `<div class="grp">${label}</div>`;
+      const n = k === 'bookings' ? inbox.bookings.filter(b => b.status === 'pending').length
+        : k === 'enquiries' ? inbox.enquiries.filter(q => q.status === 'new').length
+        : k === 'stays' ? draft.properties.length : '';
+      return `<button data-act="nav" data-view="${k}" class="${view === k ? 'on' : ''}"><i class="ph ${icon}"></i> ${label}${n !== '' ? `<span class="n" title="${k === 'stays' ? 'total' : 'waiting'}">${n}</span>` : ''}</button>`;
+    }).join('');
+  }
+
+  function renderSaveBar() {
+    const content = ['stays', 'categories', 'site', 'legal'].includes(view);
+    const dirty = isDirty();
+    $('savebar').hidden = !(dirty || (view !== 'password' && (content || usingDefaults)));
+    $('dirty').className = dirty ? 'dirty' : 'clean';
+    $('dirty').textContent = dirty ? '● Unsaved changes' : usingDefaults ? 'Not published yet' : 'All changes published';
+    $('save-btn').disabled = !dirty && !usingDefaults;
+    $('discard-btn').hidden = !dirty;
+  }
+
+  function banners() {
+    let h = '';
+    if (usingDefaults && ['stays', 'categories', 'site', 'legal'].includes(view)) h += `<div class="banner info"><b>Showing your site’s built-in content.</b> Nothing has been published from the admin yet. Edit anything below, then press <b>Save &amp; publish</b> — from then on the website uses what you save here.</div>`;
+    if (errors.length) h += `<div class="banner bad"><b>Couldn’t publish:</b><ul>${errors.map(e => `<li>${esc(e)}</li>`).join('')}</ul></div>`;
+    if (okMsg && !errors.length) h += `<div class="banner ok">${esc(okMsg)}</div>`;
+    return h;
+  }
+
+  /* ───────── Views ───────── */
+  function viewInbox(kind) {
+    const rows = inbox[kind];
+    const stats = kind === 'bookings'
+      ? `<div class="stats"><div class="stat"><b>${rows.filter(b => b.status === 'pending').length}</b><span>Pending requests</span></div>
+         <div class="stat"><b>${rows.filter(b => b.status === 'confirmed').length}</b><span>Confirmed</span></div>
+         <div class="stat"><b>${money(rows.filter(b => b.status === 'confirmed').reduce((s, b) => s + (b.pricing?.total || 0), 0))}</b><span>Confirmed value</span></div></div>`
+      : `<div class="stats"><div class="stat"><b>${rows.filter(q => q.status === 'new').length}</b><span>New</span></div>
+         <div class="stat"><b>${rows.filter(q => q.status === 'contacted').length}</b><span>Contacted</span></div>
+         <div class="stat"><b>${rows.length}</b><span>Total</span></div></div>`;
+    return `<h2>${kind === 'bookings' ? 'Bookings' : 'Concierge enquiries'}</h2>
+      <p class="sub">${kind === 'bookings' ? 'Reservation requests from the website. Cancelling a booking frees its dates.' : 'Leads from the concierge form.'}</p>
+      ${stats}
+      <div class="row" style="margin-bottom:12px">
+        <input type="text" id="q" placeholder="Search name, email, reference…" value="${esc(filters.q)}" style="max-width:300px;margin:0" />
+        <select id="statusf" style="max-width:170px;margin:0"><option value="">All statuses</option>${STATUS[kind].map(s => `<option ${filters.status === s ? 'selected' : ''}>${s}</option>`).join('')}</select>
+        <button class="b ghost" data-act="refresh"><i class="ph ph-arrows-clockwise"></i> Refresh</button>
+      </div>
+      <div class="card table-wrap" id="tbl">${inboxTable(kind)}</div><p class="muted" id="msg"></p>`;
+  }
+
+  function inboxTable(kind) {
+    const q = filters.q.trim().toLowerCase();
+    const rows = inbox[kind].filter(r => (!filters.status || r.status === filters.status) && (!q || JSON.stringify(r).toLowerCase().includes(q)));
+    const sel = (r) => `<select data-col="${kind}" data-id="${esc(r.id)}" style="width:auto;margin:0">${STATUS[kind].map(s => `<option ${s === r.status ? 'selected' : ''}>${s}</option>`).join('')}</select>`;
+    if (kind === 'bookings') {
+      return `<table><thead><tr><th>Ref</th><th>Stay</th><th>Dates</th><th>Guest</th><th>Total</th><th>Status</th></tr></thead><tbody>` +
+        (rows.map(b => `<tr><td>${esc(b.id)}<div class="muted">${when(b.createdAt)}</div></td><td>${esc(b.propertyTitle)}</td>
+          <td>${esc(b.checkIn)} → ${esc(b.checkOut)}<div class="muted">${b.nights} nights · ${b.guests} guests</div></td>
+          <td>${esc(b.guest.name)}<div class="muted"><a href="mailto:${esc(b.guest.email)}">${esc(b.guest.email)}</a> · ${esc(b.guest.phone)}</div>${b.notes ? `<div class="muted">${esc(b.notes)}</div>` : ''}</td>
+          <td>${money(b.pricing?.total)}</td><td>${sel(b)}</td></tr>`).join('') || '<tr><td colspan="6" class="muted">Nothing here yet.</td></tr>') + '</tbody></table>';
+    }
+    return `<table><thead><tr><th>Ref</th><th>Contact</th><th>Trip</th><th>Notes</th><th>Status</th></tr></thead><tbody>` +
+      (rows.map(q => `<tr><td>${esc(q.id)}<div class="muted">${when(q.createdAt)}</div></td>
+        <td>${esc(q.customer.fullName)}<div class="muted"><a href="mailto:${esc(q.customer.email)}">${esc(q.customer.email)}</a> · ${esc(q.customer.phone)}</div></td>
+        <td>${esc(q.trip.destination)}<div class="muted">${esc(q.trip.checkIn)} · ${q.trip.guests} guests · ${esc(q.trip.budgetRange)}</div></td>
+        <td>${esc(q.trip.notes) || '<span class="muted">—</span>'}</td><td>${sel(q)}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">Nothing here yet.</td></tr>') + '</tbody></table>';
+  }
+
+  function viewStays() {
+    if (editing !== null && draft.properties[editing]) return viewStayEditor(editing);
+    editing = null;
+    return `<div class="spread"><div><h2>Stays</h2><p class="sub" style="margin:0">The listings shown on your homepage, in this order.</p></div>
+      <button class="b" data-act="addStay"><i class="ph ph-plus"></i> Add stay</button></div>${banners()}
+      <div class="stays">${draft.properties.map((p, i) => `
+        <div class="stay ${p.hidden ? 'off' : ''}">
+          ${p.images[0] ? `<img src="${esc(p.images[0])}" alt="" onerror="this.style.visibility='hidden'" />` : '<div class="thumb"></div>'}
+          <div><h4>${esc(p.title) || '<i>Untitled</i>'} ${p.hidden ? '<span class="badge grey">Hidden</span>' : ''} ${p.guestFavorite ? '<span class="badge">Guest favorite</span>' : ''}</h4>
+            <div class="muted">${esc(p.location)} · ${esc(catLabel(p.category))}</div>
+            <div class="muted"><b style="color:var(--ink)">${money(p.pricePerNight)}</b> / night · ${p.maxGuests} guests · ${esc(p.id)}</div></div>
+          <div class="acts row">
+            <button class="b sm" data-act="editStay" data-i="${i}">Edit</button>
+            <button class="b sm ghost" data-act="moveStay" data-i="${i}" data-d="-1" title="Move up" ${i === 0 ? 'disabled' : ''}>↑</button>
+            <button class="b sm ghost" data-act="moveStay" data-i="${i}" data-d="1" title="Move down" ${i === draft.properties.length - 1 ? 'disabled' : ''}>↓</button>
+            <button class="b sm ghost" data-act="toggleStay" data-i="${i}">${p.hidden ? 'Show' : 'Hide'}</button>
+            <button class="b sm ghost" data-act="dupStay" data-i="${i}">Duplicate</button>
+            <button class="b sm danger" data-act="delStay" data-i="${i}">Delete</button>
+          </div>
+        </div>`).join('') || '<div class="card muted">No stays yet. Click “Add stay”.</div>'}</div>`;
+  }
+
+  function viewStayEditor(i) {
+    const P = `properties.${i}`; const p = draft.properties[i];
+    return `<div class="spread"><div><button class="b ghost sm" data-act="backStays">← All stays</button></div>
+      <div class="muted">ID <code>${esc(p.id)}</code></div></div>${banners()}
+      <h2>${esc(p.title) || 'New stay'}</h2><p class="sub">${p.hidden ? 'This stay is hidden from the website.' : 'This stay is live on the website.'}</p>
+      <div class="card"><h3>Basics</h3><div class="grid">
+        ${field('Title', `${P}.title`, { max: 120 })}
+        ${field('Location', `${P}.location`, { max: 120, hint: 'e.g. Val d’Orcia, Tuscany' })}
+        <label class="f">Category<select data-path="${P}.category" data-type="text">${draft.categories.filter(c => c.id !== 'all').map(c => `<option value="${esc(c.id)}" ${c.id === p.category ? 'selected' : ''}>${esc(c.label)}</option>`).join('')}</select></label>
+        ${field('Price per night (USD)', `${P}.pricePerNight`, { type: 'number', min: 1, step: 1 })}
+        ${check('Hide from website', `${P}.hidden`)}
+        ${check('Show “Guest Favorite” badge', `${P}.guestFavorite`)}
+      </div></div>
+      <div class="card"><h3>Capacity</h3><div class="grid">
+        ${field('Max guests', `${P}.maxGuests`, { type: 'number', min: 1 })}
+        ${field('Bedrooms', `${P}.bedrooms`, { type: 'number', min: 0 })}
+        ${field('Beds', `${P}.beds`, { type: 'number', min: 0 })}
+        ${field('Bathrooms', `${P}.baths`, { type: 'number', min: 0, step: 0.5 })}
+      </div></div>
+      <div class="card"><h3>Description &amp; amenities</h3>
+        ${field('Description', `${P}.description`, { rows: 5, max: 1500 })}
+        <div style="height:12px"></div>
+        ${field('Amenities (one per line)', `${P}.amenities`, { lines: true, rows: 6, hint: 'Use the same names as the homepage filter chips (Site content → Filter amenities) so the filters match this stay.' })}
+      </div>
+      <div class="card"><h3>Images</h3>
+        <p class="muted" style="margin-top:-6px">Paste image links (https://…). The first image is the cover. Up to 8.</p>
+        ${p.images.map((u, j) => `<div class="imgrow">
+          <img class="thumb" ${u ? `src="${esc(u)}"` : 'style="visibility:hidden"'} alt="" onerror="this.style.visibility='hidden'" />
+          <input type="url" value="${esc(u)}" placeholder="https://…" data-path="${P}.images.${j}" data-type="text" data-preview="1" style="margin:0" />
+          <div class="row"><button class="b sm ghost" data-act="moveImg" data-j="${j}" data-d="-1" ${j === 0 ? 'disabled' : ''}>↑</button>
+            <button class="b sm ghost" data-act="moveImg" data-j="${j}" data-d="1" ${j === p.images.length - 1 ? 'disabled' : ''}>↓</button>
+            <button class="b sm danger" data-act="delImg" data-j="${j}">✕</button></div></div>`).join('')}
+        <button class="b sm ghost" data-act="addImg" ${p.images.length >= 8 ? 'disabled' : ''}><i class="ph ph-plus"></i> Add image</button>
+      </div>
+      <div class="card"><h3>Rating &amp; host</h3><div class="grid">
+        ${field('Rating (0–5)', `${P}.rating`, { type: 'number', min: 0, step: 0.01 })}
+        ${field('Number of reviews', `${P}.reviewsCount`, { type: 'number', min: 0 })}
+        ${field('Host name', `${P}.host.name`, { max: 60 })}
+        ${field('Years hosting', `${P}.host.yearsHosting`, { type: 'number', min: 0 })}
+        ${check('Superhost', `${P}.host.superhost`)}
+      </div></div>
+      <div class="card"><h3>Blocked dates</h3>
+        <p class="muted" style="margin-top:-6px">Dates guests can’t book (owner stays, maintenance…). Both dates are blocked. Guest bookings live under Bookings.</p>
+        ${p.blockedRanges.map((r, j) => `<div class="rangerow">
+          <label class="f">From<input type="date" value="${esc(r.from)}" data-path="${P}.blockedRanges.${j}.from" data-type="text" /></label>
+          <label class="f">To (last blocked night)<input type="date" value="${esc(r.to)}" data-path="${P}.blockedRanges.${j}.to" data-type="text" /></label>
+          <label class="f">Note (private)<input type="text" value="${esc(r.note || '')}" maxlength="60" data-path="${P}.blockedRanges.${j}.note" data-type="text" /></label>
+          <button class="b sm danger" data-act="delRange" data-j="${j}">✕</button></div>`).join('')}
+        <button class="b sm ghost" data-act="addRange"><i class="ph ph-plus"></i> Block dates</button>
+        <details style="margin-top:14px"><summary class="muted" style="cursor:pointer">Sample blocked days from the original template</summary>
+          <p class="muted">Days counted from today that are always blocked (the starter demo data). Clear this field to remove them.</p>
+          ${field('Day offsets (comma-separated)', `${P}.bookedOffsets`, { ints: true })}</details>
+      </div>
+      <p><button class="b ghost" data-act="backStays">← Back to all stays</button></p>`;
+  }
+
+  function viewCategories() {
+    return `<h2>Categories</h2><p class="sub">The filter ribbon above the listings. “All Stays” always comes first.</p>${banners()}
+      <div class="card">${draft.categories.map((c, i) => `<div class="catrow">
+        <i class="ph ${esc(c.icon)}"></i>
+        <label class="f">Label<input type="text" value="${esc(c.label)}" maxlength="40" data-path="categories.${i}.label" data-type="text" /></label>
+        <label class="f">ID<input type="text" value="${esc(c.id)}" data-path="categories.${i}.id" data-type="text" ${c._new ? '' : 'readonly'} /></label>
+        <label class="f">Icon<input type="text" value="${esc(c.icon)}" maxlength="40" data-path="categories.${i}.icon" data-type="text" data-icon="1" placeholder="ph-compass" /></label>
+        <div class="row">${c.id === 'all' ? '' : `<button class="b sm ghost" data-act="moveCat" data-i="${i}" data-d="-1" ${i <= 1 ? 'disabled' : ''}>↑</button>
+          <button class="b sm ghost" data-act="moveCat" data-i="${i}" data-d="1" ${i === draft.categories.length - 1 ? 'disabled' : ''}>↓</button>
+          <button class="b sm danger" data-act="delCat" data-i="${i}">✕</button>`}</div></div>`).join('')}
+        <button class="b sm ghost" data-act="addCat"><i class="ph ph-plus"></i> Add category</button>
+        <p class="muted">Icons use <a href="https://phosphoricons.com" target="_blank" rel="noopener">Phosphor</a> names, e.g. <code>ph-tree-evergreen</code>. A new category’s ID can be edited until you publish it.</p>
+      </div>`;
+  }
+
+  function viewSite() {
+    const S = (k, label, o) => field(label, `site.${k}`, o);
+    return `<h2>Site content</h2><p class="sub">Text, contact details and settings across the homepage.</p>${banners()}
+      <div class="card"><h3>Brand &amp; search engines</h3><div class="grid">
+        ${S('brandPrefix', 'Brand name — first part', { max: 20, hint: 'Shown in dark, e.g. “Stay”' })}
+        ${S('brandAccent', 'Brand name — coloured part', { max: 20, hint: 'Shown in olive, e.g. “Finder”' })}
+      </div><div class="grid c2" style="margin-top:14px">
+        ${S('pageTitle', 'Browser tab / Google title', { max: 120 })}
+        ${S('metaDescription', 'Google description', { max: 200 })}
+      </div></div>
+      <div class="card"><h3>Header &amp; listings</h3><div class="grid">
+        ${S('searchPlaceholder', 'Search box placeholder', { max: 80 })}
+        ${S('enquireButtonLabel', 'Header enquiry button', { max: 30 })}
+        ${S('totalToggleLabel', '“Total price” switch label', { max: 60 })}
+        ${S('emptyTitle', 'No-results heading', { max: 80 })}
+      </div><div style="margin-top:14px">${S('emptyText', 'No-results message', { rows: 2, max: 240 })}</div></div>
+      <div class="card"><h3>Contact &amp; social</h3><div class="grid">
+        ${S('whatsappPhone', 'WhatsApp number', { hint: 'Digits with country code, no “+” (e.g. 15550192834). Empty hides the WhatsApp buttons.' })}
+        ${S('whatsappGreeting', 'WhatsApp pre-filled message', { max: 200 })}
+        ${S('facebookUrl', 'Facebook link', { hint: 'Empty hides the icon.' })}
+        ${S('instagramUrl', 'Instagram link', { hint: 'Empty hides the icon.' })}
+        ${S('youtubeUrl', 'YouTube link', { hint: 'Empty hides the icon.' })}
+      </div></div>
+      <div class="card"><h3>Concierge enquiry pop-up</h3><div class="grid">
+        ${S('enquiryBadge', 'Badge text', { max: 40 })}
+        ${S('enquiryTitle', 'Heading', { max: 80 })}
+        ${S('enquirySubmitLabel', 'Submit button', { max: 40 })}
+        ${S('enquiryPopupDelaySec', 'Auto-open after (seconds)', { type: 'number', min: 0, hint: '0 = never open automatically.' })}
+      </div><div style="margin-top:14px">${S('enquirySubtitle', 'Intro text', { rows: 2, max: 240 })}</div>
+      <div class="grid" style="margin-top:14px">
+        ${S('budgetOptions', 'Nightly budget choices (one per line)', { lines: true, rows: 5 })}
+        ${S('defaultBudget', 'Pre-selected budget', { hint: 'Must match one of the choices.' })}
+      </div></div>
+      <div class="card"><h3>Filters</h3><div class="grid">
+        ${S('priceMin', 'Price slider minimum ($)', { type: 'number', min: 0 })}
+        ${S('priceMax', 'Price slider maximum ($)', { type: 'number', min: 1, hint: 'Widens automatically to cover your most expensive stay.' })}
+        ${S('filterAmenities', 'Amenity filter chips (one per line)', { lines: true, rows: 6 })}
+      </div></div>
+      <div class="card"><h3>Pricing &amp; booking</h3><div class="grid">
+        ${S('cleaningFeePct', 'Cleaning & prep fee (% of one night)', { type: 'number', min: 0, step: 0.5 })}
+        ${S('serviceFeePct', 'Service fee (% of subtotal)', { type: 'number', min: 0, step: 0.5 })}
+        ${S('bookingNote', 'Note under “Send reservation request”', { max: 160 })}
+      </div><p class="muted">Fees are recalculated on the server for every booking, so guests always see the same total you do.</p></div>
+      <div class="card"><h3>Footer</h3><div class="grid c2">
+        ${S('footerText', 'Copyright line', { max: 160 })}
+        ${S('footerEnquiryLabel', 'Footer enquiry link', { max: 40 })}
+      </div></div>
+      <div class="card"><h3>Reset</h3><p class="muted">Remove everything published from this admin and go back to the content built into the site’s files. Bookings and enquiries are not touched.</p>
+        <button class="b danger" data-act="resetAll">Reset website to built-in content…</button></div>`;
+  }
+
+  function viewLegal() {
+    const box = (key, title) => `<div class="card"><div class="spread" style="margin-bottom:8px"><h3 style="margin:0">${title}</h3>
+      <button class="b sm ghost" data-act="resetLegal" data-key="${key}">Restore starter text</button></div>
+      <textarea rows="16" data-path="legal.${key}" data-type="text" maxlength="20000">${esc(draft.legal[key])}</textarea></div>`;
+    return `<h2>Legal pages</h2><p class="sub">Write headings as <code>## Heading</code> and separate paragraphs with a blank line. Have your final text reviewed by a lawyer.</p>${banners()}
+      ${box('privacy', 'Privacy policy (/privacy)')}${box('terms', 'Terms of use (/terms)')}`;
+  }
+
+  function strength(pw) {
+    let n = 0;
+    if (pw.length >= 10) n++; if (pw.length >= 14) n++;
+    if (/[a-z]/.test(pw) && /[A-Z]/.test(pw)) n++;
+    if (/\d/.test(pw) && /[^A-Za-z0-9]/.test(pw)) n++;
+    return pw ? Math.max(1, n) : 0;
+  }
+  function viewPassword() {
+    const changed = me.passwordChangedAt ? new Date(me.passwordChangedAt).toLocaleString() : null;
+    return `<h2>Password</h2><p class="sub">Change the password you use to sign in to this dashboard.</p>
+      <div class="card pwform"><div id="pw-msg" aria-live="polite"></div>
+        <form id="pw-form" novalidate>
+          ${SFPw.field({ id: 'pw-current', label: 'Current password', autocomplete: 'current-password' })}
+          ${SFPw.field({ id: 'pw-new', label: 'New password', autocomplete: 'new-password', minlength: me.minPassword, hint: `At least ${me.minPassword} characters. A short phrase of several words works well.` })}
+          <div class="meter" id="pw-meter" data-s="0" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <div style="height:14px"></div>
+          ${SFPw.field({ id: 'pw-confirm', label: 'Confirm new password', autocomplete: 'new-password' })}
+          <button class="b" type="submit" id="pw-btn"><i class="ph ph-key"></i> Update password</button>
+        </form></div>
+      <div class="card pwform"><h3>Good to know</h3>
+        <dl class="kv"><dt>Signed in as</dt><dd>${esc(me.id)}</dd>
+          <dt>Password</dt><dd>${changed ? 'Changed here on ' + esc(changed) : 'Set by ADMIN_PASSWORD in Vercel'}</dd></dl>
+        <ul class="muted" style="margin:12px 0 0 18px;padding:0">
+          <li>Changing your password signs out every other device.</li>
+          <li>Forgot it? Use <b>Forgot password?</b> on the sign-in page. It needs your admin ID and admin secret.</li>
+          <li>Changing <code>ADMIN_PASSWORD</code> or <code>ADMIN_SECRET</code> in Vercel later replaces the password set here.</li>
+        </ul></div>`;
+  }
+
+  function render() {
+    renderNav(); renderSaveBar();
+    const m = $('main');
+    m.innerHTML = view === 'bookings' || view === 'enquiries' ? viewInbox(view) : view === 'stays' ? viewStays() : view === 'categories' ? viewCategories() : view === 'site' ? viewSite() : view === 'password' ? viewPassword() : viewLegal();
+    if (view === 'password') SFPw.init(m);
+  }
+
+  /* ───────── Events ───────── */
+  const nextId = () => {
+    const nums = draft.properties.map(p => /^sf-(\d+)$/.exec(p.id)).filter(Boolean).map(m => +m[1]);
+    let n = Math.max(100, ...nums) + 1; while (draft.properties.some(p => p.id === 'sf-' + n)) n++;
+    return 'sf-' + n;
+  };
+  const move = (arr, i, d) => { const j = i + d; if (j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]]; };
+
+  const actions = {
+    nav: (el) => { view = el.dataset.view; editing = null; errors = []; okMsg = ''; },
+    save, refresh: async () => { try { inbox = await call('GET'); } catch (e) { if (e.status === 401) return signedOut(); } },
+    discard: () => { if (confirm('Discard all unsaved changes?')) { draft = JSON.parse(baseline); editing = null; errors = []; } },
+    logout: async () => {
+      if (isDirty() && !confirm('You have unsaved changes. Sign out anyway?')) return;
+      draft = null; // nothing left to warn about on the way out
+      try { await authCall({ action: 'logout' }); } catch { /* the cookie expires on its own */ }
+      location.replace('/admin');
+    },
+    addStay: () => {
+      const cat = draft.categories.find(c => c.id !== 'all');
+      draft.properties.push(normProp({ id: nextId(), title: 'New stay', location: '', category: cat ? cat.id : '', pricePerNight: 200, rating: 5, reviewsCount: 0, guestFavorite: false, hidden: true, maxGuests: 2, bedrooms: 1, beds: 1, baths: 1, host: { name: '', superhost: false, yearsHosting: 1 }, description: '', amenities: [], images: [''] }));
+      editing = draft.properties.length - 1;
+    },
+    editStay: (el) => { editing = +el.dataset.i; errors = []; okMsg = ''; },
+    backStays: () => { editing = null; },
+    moveStay: (el) => move(draft.properties, +el.dataset.i, +el.dataset.d),
+    toggleStay: (el) => { const p = draft.properties[+el.dataset.i]; p.hidden = !p.hidden; },
+    dupStay: (el) => { const c = clone(draft.properties[+el.dataset.i]); c.id = nextId(); c.title += ' (copy)'; c.hidden = true; draft.properties.splice(+el.dataset.i + 1, 0, c); },
+    delStay: (el) => { const p = draft.properties[+el.dataset.i]; if (confirm(`Delete “${p.title}”? This can’t be undone after you publish. (Use Hide to keep it but remove it from the site.)`)) draft.properties.splice(+el.dataset.i, 1); },
+    addImg: () => { const p = draft.properties[editing]; if (p.images.length < 8) p.images.push(''); },
+    delImg: (el) => draft.properties[editing].images.splice(+el.dataset.j, 1),
+    moveImg: (el) => move(draft.properties[editing].images, +el.dataset.j, +el.dataset.d),
+    addRange: () => { const t = new Date().toISOString().slice(0, 10); draft.properties[editing].blockedRanges.push({ from: t, to: t, note: '' }); },
+    delRange: (el) => draft.properties[editing].blockedRanges.splice(+el.dataset.j, 1),
+    addCat: () => {
+      let n = 1; while (draft.categories.some(c => c.id === 'new-category-' + n)) n++;
+      draft.categories.push({ id: 'new-category-' + n, label: 'New category', icon: 'ph-compass', _new: true });
+    },
+    delCat: (el) => {
+      const c = draft.categories[+el.dataset.i];
+      const used = draft.properties.filter(p => p.category === c.id).length;
+      if (used) return alert(`${used} stay(s) still use “${c.label}”. Move them to another category first.`);
+      draft.categories.splice(+el.dataset.i, 1);
+    },
+    moveCat: (el) => { const i = +el.dataset.i, d = +el.dataset.d; if (i + d >= 1) move(draft.categories, i, d); },
+    resetLegal: (el) => { if (confirm('Replace this text with the starter text?')) draft.legal[el.dataset.key] = LEGAL_DEFAULTS[el.dataset.key]; },
+    resetAll: async () => {
+      if (!confirm('Remove everything published from this admin and return to the built-in content?')) return;
+      try { await call('DELETE', null, '?resource=content'); await loadAll(); toast('Reset to built-in content'); }
+      catch (e) { errors = [e.message]; }
+    }
+  };
+
+  $('app').addEventListener('click', async (e) => {
+    const el = e.target.closest('[data-act]'); if (!el) return;
+    const fn = actions[el.dataset.act]; if (!fn) return;
+    await fn(el);
+    if (el.dataset.act !== 'save') render();
+  });
+  $('savebar').addEventListener('click', async (e) => {
+    const el = e.target.closest('[data-act]'); if (!el) return;
+    await actions[el.dataset.act](el);
+    if (el.dataset.act !== 'save') render();
+  });
+  document.querySelector('header .row').addEventListener('click', (e) => { if (e.target.closest('[data-act="logout"]')) actions.logout(); });
+
+  // One handler for every bound field: writes straight into the draft without re-rendering (keeps focus while typing).
+  $('main').addEventListener('input', (e) => {
+    const el = e.target;
+    if (el.id === 'q') { filters.q = el.value; $('tbl').innerHTML = inboxTable(view); return; }
+    if (!el.dataset.path) return;
+    const t = el.dataset.type;
+    const v = el.type === 'checkbox' ? el.checked
+      : t === 'number' ? (el.value === '' ? '' : Number(el.value))
+      : t === 'lines' ? el.value.split('\n').map(x => x.trim()).filter(Boolean)
+      : t === 'ints' ? el.value.split(/[,\s]+/).filter(Boolean).map(Number).filter(Number.isFinite)
+      : el.value;
+    setPath(draft, el.dataset.path, v);
+    if (el.dataset.preview) { const img = el.closest('.imgrow').querySelector('.thumb'); if (img.tagName === 'IMG') { img.src = el.value; img.style.visibility = ''; } }
+    if (el.dataset.icon) { const i = el.closest('.catrow').querySelector('i'); i.className = 'ph ' + el.value; }
+    renderSaveBar();
+  });
+  $('main').addEventListener('change', async (e) => {
+    const el = e.target;
+    if (el.id === 'statusf') { filters.status = el.value; $('tbl').innerHTML = inboxTable(view); return; }
+    if (!el.dataset.col) return;
+    $('msg').textContent = 'Saving…';
+    try { await call('PATCH', { collection: el.dataset.col, id: el.dataset.id, status: el.value }); inbox = await call('GET'); toast('Status updated'); }
+    catch (err) { if (err.status === 401) return signedOut(); toast(err.message); try { inbox = await call('GET'); } catch {} }
+    render();
+  });
+
+  $('main').addEventListener('input', (e) => { if (e.target.id === 'pw-new') $('pw-meter').dataset.s = strength(e.target.value); });
+  $('main').addEventListener('submit', async (e) => {
+    if (e.target.id !== 'pw-form') return;
+    e.preventDefault();
+    const say = (kind, msg) => { $('pw-msg').innerHTML = msg ? `<div class="banner ${kind}" ${kind === 'bad' ? 'role="alert"' : ''}>${esc(msg)}</div>` : ''; };
+    const cur = $('pw-current').value, next = $('pw-new').value, again = $('pw-confirm').value;
+    if (next.length < me.minPassword) { say('bad', `The new password needs at least ${me.minPassword} characters.`); return $('pw-new').focus(); }
+    if (next !== again) { say('bad', 'The two new passwords don’t match.'); return $('pw-confirm').focus(); }
+    say('', ''); $('pw-btn').disabled = true;
+    try {
+      const r = await authCall({ action: 'change-password', currentPassword: cur, newPassword: next });
+      me.passwordSource = 'stored'; me.passwordChangedAt = r.changedAt;
+      render(); toast('Password updated ✓');
+      $('pw-msg').innerHTML = '<div class="banner ok">Password updated. Other devices have been signed out.</div>';
+    } catch (err) {
+      if (err.status === 401) return signedOut();
+      say('bad', err.message); $('pw-btn').disabled = false;
+      $(err.field === 'newPassword' ? 'pw-new' : 'pw-current').focus();
+    }
+  });
+  window.addEventListener('beforeunload', (e) => { if (isDirty()) { e.preventDefault(); e.returnValue = ''; } });
+  boot();
+})();
+</script>
+</body>
+</html>

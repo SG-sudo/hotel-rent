@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Privacy policy — StayFinder</title>
+<style>body{margin:0;font:16px/1.7 system-ui,-apple-system,Segoe UI,sans-serif;color:#1C1B19;background:#FAF9F6}main{max-width:720px;margin:0 auto;padding:32px 20px 64px}a{color:#556B2F}h1{font-size:28px}h2{font-size:18px;margin-top:28px}.note{background:#fff;border:1px solid #E8E6E1;border-radius:12px;padding:12px 16px;font-size:14px}</style></head>
+<body><main><p><a href="/">← Back to StayFinder</a></p><h1>Privacy policy</h1>
+<div id="legal"><p class="note">Starter text. Have it reviewed against the laws that apply to your business before launch.</p>
+<h2>What we collect</h2><p>When you send a concierge enquiry or a reservation request we collect your name, email, phone number, travel dates, guest count and any notes you add.</p><h2>How we use it</h2><p>We use these details only to respond to your enquiry, confirm availability with hosts and manage your stay. We do not sell your data.</p><h2>Where it is stored</h2><p>Details are stored in our database and may be emailed to our team. Your saved stays are kept only in your own browser.</p><h2>Your choices</h2><p>To see, correct or delete your information, contact us on WhatsApp or by email and quote your reference number.</p></div>
+</main><script>
+// Renders text saved in /admin → Legal pages ("## Heading" + paragraphs). Falls back to the built-in text above.
+(async () => {
+  try {
+    const r = await fetch('/api/content'); if (!r.ok) return;
+    const text = ((await r.json()).content || {}).legal?.privacy;
+    if (!text || !text.trim()) return;
+    const esc = (v) => v.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    document.getElementById('legal').innerHTML = text.split(/\n{2,}/).map((b) => b.trim()).filter(Boolean).map((b) =>
+      b.split('\n').map((l) => l.startsWith('## ') ? '<h2>' + esc(l.slice(3)) + '</h2>' : '<p>' + esc(l) + '</p>').join('')).join('');
+  } catch {}
+})();
+</script>
+</body></html>
